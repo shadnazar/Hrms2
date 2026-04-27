@@ -15,7 +15,7 @@ const FALLBACK = {
   hero: {
     image_desktop: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1664&q=80',
     image_mobile: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1200&q=80',
-    eyebrow: 'Cosmetics Niche',
+    eyebrow: 'Cosmetics',
     title_line1: 'Beauty meets',
     title_line2: 'skincare actives.',
     subtitle: 'Buildable colour, weightless wear, skin-loving actives. Pick your category and shop the look.',

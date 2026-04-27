@@ -15,7 +15,7 @@ const FALLBACK = {
   hero: {
     image_desktop: 'https://customer-assets.emergentagent.com/job_cg3-render/artifacts/v5vv0e5r_546BA64A-4E90-4675-B7DB-3D2EFDB10675.png',
     image_mobile: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1200&q=80',
-    eyebrow: 'Skincare Niche',
+    eyebrow: 'Skincare',
     title_line1: 'Skincare for every',
     title_line2: 'skin type & concern.',
     subtitle: "From acne to dullness, dryness to dark spots — pick your concern and we'll show you the routine.",

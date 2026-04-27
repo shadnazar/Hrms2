@@ -79,7 +79,7 @@ DEFAULT_NICHE_SETTINGS = {
         "hero": {
             "image_desktop": "https://customer-assets.emergentagent.com/job_cg3-render/artifacts/uscaqcsg_217BA6A6-1F87-44A3-AD2C-F750B48A11EF.png",
             "image_mobile": "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=1200&q=80",
-            "eyebrow": "Anti-Aging Niche",
+            "eyebrow": "Anti-Aging",
             "title_line1": "Visible firming",
             "title_line2": "& youthful glow.",
             "subtitle": "Clinical-grade Retinol, Vitamin C and Peptides — formulated for Indian skin to reduce fine lines and brighten in 4 weeks.",
@@ -120,7 +120,7 @@ DEFAULT_NICHE_SETTINGS = {
         "hero": {
             "image_desktop": "https://customer-assets.emergentagent.com/job_cg3-render/artifacts/v5vv0e5r_546BA64A-4E90-4675-B7DB-3D2EFDB10675.png",
             "image_mobile": "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1200&q=80",
-            "eyebrow": "Skincare Niche",
+            "eyebrow": "Skincare",
             "title_line1": "Skincare for every",
             "title_line2": "skin type & concern.",
             "subtitle": "From acne to dullness, dryness to dark spots — pick your concern and we'll show you the routine.",
@@ -163,7 +163,7 @@ DEFAULT_NICHE_SETTINGS = {
         "hero": {
             "image_desktop": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1664&q=80",
             "image_mobile": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1200&q=80",
-            "eyebrow": "Cosmetics Niche",
+            "eyebrow": "Cosmetics",
             "title_line1": "Beauty meets",
             "title_line2": "skincare actives.",
             "subtitle": "Buildable colour, weightless wear, skin-loving actives. Pick your category and shop the look.",

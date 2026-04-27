@@ -6,7 +6,7 @@ import { useTracking } from '../providers/TrackingProvider';
 import SearchBar from '../components/SearchBar';
 import TrustStrip from '../components/TrustStrip';
 import NicheHero from '../components/NicheHero';
-import HeroCarousel from '../components/HeroCarousel';
+import HeroCarousel from '../components/HeroCarousel'; // eslint-disable-line no-unused-vars
 import { ProductCard } from './ConcernCategoryPage';
 import { playCartSound } from '../utils/cartSound';
 
@@ -98,7 +98,7 @@ function Homepage() {
       <NicheHero
         bgImage={hero.image_desktop || BANNER_IMG}
         mobileBgImage={hero.image_mobile || BANNER_IMG_MOBILE}
-        eyebrow={hero.eyebrow || 'Anti-Aging Niche'}
+        eyebrow={hero.eyebrow || 'Anti-Aging'}
         eyebrowDot={accent}
         eyebrowText={accentDark}
         title={<>{hero.title_line1 || 'Visible firming'}<br/><span className="italic font-light" style={{ color: accentDark }}>{hero.title_line2 || '\u0026 youthful glow.'}</span></>}
@@ -114,20 +114,7 @@ function Homepage() {
         <TrustStrip accent={accent} accentBg={accentBg} />
       </div>
 
-      {/* Per-niche banner carousel — falls back to global banner_carousel. */}
-      {(() => {
-        const banners = (Array.isArray(niche.banner_carousel) && niche.banner_carousel.length > 0)
-          ? niche.banner_carousel
-          : (settings.banner_carousel || []);
-        const autoplay = niche.carousel_autoplay_ms || settings.carousel_autoplay_ms || 2000;
-        const sorted = [...banners].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-        if (sorted.length === 0) return null;
-        return (
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 mt-5 sm:mt-7">
-            <HeroCarousel banners={sorted} autoplayMs={autoplay} className="rounded-2xl sm:rounded-3xl ring-1 ring-stone-200/70" />
-          </div>
-        );
-      })()}
+      {/* Banner carousel removed per user request on Anti-Aging niche home. */}
 
       {/* Complete Kit — flagship single-card offer (admin-toggleable) */}
       {niche.show_complete_kit !== false && kit && (
