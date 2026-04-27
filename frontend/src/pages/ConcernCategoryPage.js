@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { Star, ShoppingCart, ArrowRight, BadgeCheck, Heart, ChevronLeft, Sparkles, Award, Clock, Check } from 'lucide-react';
-import { addToCart } from './Homepage';
+import { Star, ArrowRight, BadgeCheck, Heart, ChevronLeft, Sparkles, Award, Clock, Check } from 'lucide-react';
+import { addToCart } from './Homepage'; // eslint-disable-line no-unused-vars
+import AddToBagButton from '../components/AddToBagButton';
 import CircularCategoryStrip from '../components/CircularCategoryStrip';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -290,14 +291,7 @@ export function ProductCard({ product, compact = false }) {
             >
               <Heart size={15} />
             </button>
-            <button
-              onClick={() => addToCart(product.slug)}
-              className="flex-1 group/btn relative bg-green-600 hover:bg-green-700 text-white text-[12px] sm:text-sm font-bold py-2.5 sm:py-3 rounded-full flex items-center justify-center gap-1.5 transition-all shadow-sm shadow-green-700/20 hover:shadow-md"
-              data-testid={`add-cart-${product.slug}`}
-            >
-              <span className="tracking-wide">Add to Bag</span>
-              <ShoppingCart size={13} />
-            </button>
+            <AddToBagButton slug={product.slug} />
           </div>
         )}
       </div>

@@ -49,3 +49,19 @@ Celesta Glow is a multi-niche skincare/cosmetics e-commerce platform (FastAPI + 
 - Email/SMS notifications for orders
 - PWA / push notifications
 - Performance optimization (lazy-load admin/employee bundles)
+
+## Iteration 2 (Apr 27, 2026) — Niche cleanup + product expansion + Add-to-Bag UX
+- Skincare niche: dermatologist section explicitly disabled (DB + migrations default).
+- Cosmetics niche: routine creator CTA section disabled (`cta_section.enabled=false` in DB + migrations default).
+- Added 10 new sample products (5 skincare + 5 cosmetics) → 22 total samples across the two niches:
+  - Skincare adds: Retinol Night Renewal Cream, AHA+BHA Exfoliating Toner, Rose Clay Detox Mask, Ceramide Body Lotion, Rosewater Face Mist
+  - Cosmetics adds: Smudge-Proof Kajal, Glow Highlighter Stick, Matte Finish Foundation, Creamy Coverage Concealer, Plumping Lip Gloss
+- Added `setProductQty`/`getProductQty` cart helpers in `/app/frontend/src/pages/Homepage.js`.
+- New reusable `AddToBagButton` component (`/app/frontend/src/components/AddToBagButton.js`):
+  - Shows "Add to Bag" CTA when product not in cart
+  - Switches to a `[− qty +]` stepper (with cart-event listener) once added
+  - Two variants: pill (cards) and block (Shop grid)
+  - Wired into `ConcernCategoryPage.ProductCard` and `ShopPage.js`
+- Verified admin → public sync end-to-end via API:
+  - PUT `/api/admin/products/{slug}` with `X-Admin-Token` header updates badge → reflected on `/api/products/{slug}` instantly.
+- Admin panel surface area confirmed: Products, Banners (Hero Carousel manager), Combos, Coupons, Site Settings, Niche Customization (per-niche Hero/Carousel/Bestsellers/CTA/Reviews/FAQ/Dermatologist/Visibility/CircularStrip), Concerns & Categories.

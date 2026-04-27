@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { Star, ShoppingCart, Sparkles, ChevronRight, Package, Check, Clock, ArrowRight, Truck, Shield, Filter, Heart, BadgeCheck, Eye, Flame, Award } from 'lucide-react';
+import { Star, ShoppingCart, Sparkles, ChevronRight, Package, Check, Clock, ArrowRight, Truck, Shield, Filter, Heart, BadgeCheck, Eye, Flame, Award } from 'lucide-react'; // eslint-disable-line no-unused-vars
 import { addToCart, addComboToCart } from './Homepage';
+import AddToBagButton from '../components/AddToBagButton';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -400,15 +401,7 @@ function ShopPage() {
                         </button>
                       )
                     ) : (
-                      <button
-                        onClick={() => addToCart(product.slug)}
-                        className="mt-auto group/btn relative w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-sm font-black py-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-green-700/20 hover:shadow-lg hover:shadow-green-700/35 hover:-translate-y-0.5"
-                        data-testid={`shop-add-${product.slug}`}
-                      >
-                        <ShoppingCart size={15} />
-                        <span className="tracking-wide">ADD TO CART</span>
-                        <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
-                      </button>
+                      <AddToBagButton slug={product.slug} variant="block" />
                     )}
 
                     {/* TRUST FOOTER */}

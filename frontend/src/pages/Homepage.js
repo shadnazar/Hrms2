@@ -38,7 +38,25 @@ const addComboToCart = (comboId, quantity = 1) => {
   saveCart(cart);
   playCartSound();
 };
-export { getCart, saveCart, addToCart, addComboToCart };
+const setProductQty = (slug, quantity) => {
+  const cart = getCart();
+  const idx = cart.items.findIndex(i => i.product_slug === slug);
+  if (quantity <= 0) {
+    if (idx > -1) cart.items.splice(idx, 1);
+  } else if (idx > -1) {
+    cart.items[idx].quantity = quantity;
+  } else {
+    cart.items.push({ product_slug: slug, quantity });
+    playCartSound();
+  }
+  saveCart(cart);
+};
+const getProductQty = (slug) => {
+  const cart = getCart();
+  const item = cart.items.find(i => i.product_slug === slug);
+  return item ? item.quantity : 0;
+};
+export { getCart, saveCart, addToCart, addComboToCart, setProductQty, getProductQty };
 
 /**
  * Homepage (Anti-Aging niche home for `/`).

@@ -184,7 +184,7 @@ DEFAULT_NICHE_SETTINGS = {
             "sort_by": "reviews_count",
         },
         "cta_section": {
-            "enabled": True,
+            "enabled": False,
             "eyebrow": "Complete the look",
             "title": "Glow + Color in one routine.",
             "subtitle": "Pair our skincare actives with our makeup for a healthy-skin finish.",
