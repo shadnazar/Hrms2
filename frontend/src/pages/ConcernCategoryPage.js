@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import BackButton from '../components/BackButton';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { Star, ArrowRight, BadgeCheck, Heart, ChevronLeft, Sparkles, Award, Clock, Check } from 'lucide-react';
@@ -75,6 +76,7 @@ export default function ConcernCategoryPage({ mode = 'concern' }) {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4"><BackButton /></div>
         <div className="w-10 h-10 border-4 border-green-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );

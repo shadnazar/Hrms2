@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import BackButton from '../components/BackButton';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Star, ShoppingCart, Sparkles, ChevronRight, Package, Check, Clock, ArrowRight, Truck, Shield, Filter, Heart, BadgeCheck, Eye, Flame, Award } from 'lucide-react'; // eslint-disable-line no-unused-vars
@@ -64,6 +65,7 @@ function ShopPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-stone-50 to-green-50/40">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4"><BackButton /></div>
         <div className="w-10 h-10 border-4 border-green-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );

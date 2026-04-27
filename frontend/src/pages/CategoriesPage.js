@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import BackButton from '../components/BackButton';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Search } from 'lucide-react';
@@ -129,6 +130,7 @@ export default function CategoriesPage() {
 
   return (
     <div className="min-h-screen bg-stone-50/60 pb-24" data-testid="categories-page">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4"><BackButton /></div>
       {/* Header + search */}
       <div className="bg-white border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-4">

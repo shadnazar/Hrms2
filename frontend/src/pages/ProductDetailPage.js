@@ -127,7 +127,16 @@ function ProductDetailPage() {
   const imgs = product.images?.length > 0 ? product.images : [];
   const kit = combos.find(c => c.combo_id === 'complete-anti-aging-kit');
   const savings = product.mrp - product.prepaid_price;
-  const reviews = buildReviews(product);
+  // Use imported reviews from admin (multi-link import) if available; else fall back to generated
+  const importedReviews = (product.imported_reviews || []).map(r => ({
+    name: r.author || 'Verified Buyer',
+    location: r.source_domain || 'Verified',
+    text: r.text,
+    rating: r.rating || 5,
+    age: '',
+    skinType: '',
+  }));
+  const reviews = importedReviews.length >= 3 ? importedReviews : buildReviews(product);
   const faqs = buildFaqs(product);
   const dermats = buildDermats(product);
   const stats = buildStats(product);

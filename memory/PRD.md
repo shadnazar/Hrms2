@@ -65,3 +65,37 @@ Celesta Glow is a multi-niche skincare/cosmetics e-commerce platform (FastAPI + 
 - Verified admin → public sync end-to-end via API:
   - PUT `/api/admin/products/{slug}` with `X-Admin-Token` header updates badge → reflected on `/api/products/{slug}` instantly.
 - Admin panel surface area confirmed: Products, Banners (Hero Carousel manager), Combos, Coupons, Site Settings, Niche Customization (per-niche Hero/Carousel/Bestsellers/CTA/Reviews/FAQ/Dermatologist/Visibility/CircularStrip), Concerns & Categories.
+
+## Iteration 3 (Apr 27, 2026) — URL analyzer + offer price + multi-badges + back buttons + admin-only coupons
+
+### Backend
+- **`/app/backend/services/product_scraper.py`** (new): scrape product + reviews from any URL.
+  - Strategy: JSON-LD → site-specific selectors (Amazon, Flipkart, Nykaa) → AI fallback (Claude Sonnet 4.5 via emergentintegrations).
+  - Endpoints (admin-only): `POST /api/admin/scrape/product`, `POST /api/admin/scrape/reviews`, `POST /api/admin/scrape/reviews-bulk`.
+- **Product model** (`routes/products.py`) extended:
+  - `badges: List[str]` (multi-select; legacy `badge` retained for back-compat)
+  - `offer_price`, `offer_label`, `offer_ends_at` (3rd-tier flash deal)
+  - `source_url`, `imported_reviews`
+- **Reviews API**: `GET /products/{slug}/reviews`, `PUT /admin/products/{slug}/reviews`.
+- **Coupons**: new `show_on_cart` + `description` fields. `GET /api/coupons/public` returns only admin-created, active, non-expired, non-exhausted coupons that have `show_on_cart=true`.
+- Backfilled `show_on_cart=True` on the 4 existing coupons.
+- Added `EMERGENT_LLM_KEY` to `/app/backend/.env`; installed `beautifulsoup4` + `lxml`.
+
+### Frontend
+- **AdminProducts**: 
+  - "⚡ Analyze URL → Auto-fill" button + `URLAnalyzerModal` component → pastes URL, gets structured product JSON, one-click to populate name/slug/short_name/MRP/prepaid/COD/images.
+  - **`BadgeChips`** multi-select chip group with 8 presets (Bestseller, New Launch, Daily Essential, Limited Edition, Trending, Premium, Combo Deal, Eco-Friendly) + custom badge add. Saved to both `badges[]` and legacy `badge` for compatibility.
+  - **Offer Price** + **Offer Label** inputs in both new-product and edit-product panels.
+- **CartPage**: replaced hardcoded coupons (WELCOME50/FEB25/GLOW10) with API call to `/api/coupons/public` — only admin-created/visible coupons render on the cart.
+- **`/app/frontend/src/components/BackButton.js`** (new): reusable back-pill component.
+- **Back button injected** into 16 customer-facing pages: Categories, ConcernCategoryPage, ShopPage, ConsultationPage, AccountPage, TrackOrder, OrderSuccessPage, SearchResults, BlogList, RoutinePage, AboutPage, ContactPage, PrivacyPage, TermsPage, RefundPolicyPage, ShippingPolicyPage.
+- **ProductDetailPage**: prefers `imported_reviews` (from admin Reviews import) when ≥3 entries exist.
+
+### Verification
+- Scraper end-to-end: posted our own product URL → returned `{success:True, name, price=699, mrp, images, rating}`.
+- Public coupons endpoint returns 4 admin coupons with auto-generated descriptions like "₹25 OFF on orders above ₹499".
+- Cart screenshot confirms 4 admin coupons rendered (APR26, APRGLOW, MAYEARLY, WELCOME50). Categories screenshot confirms back button.
+
+### Pending
+- Employee password-reset UI polish (admin endpoints already exist, role permissions already exist) — needs UI confirmation pass.
+- Strict template enforcement on ProductDetailPage — current template already covers Hero / Price / Add-to-Cart / Sticky CTA / Trust strip / Ingredients / Benefits / How-to-Use / Reviews / FAQ / Related, with auto-fallbacks for empty fields.

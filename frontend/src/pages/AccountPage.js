@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import BackButton from '../components/BackButton';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { User, Phone, Lock, LogOut, Package, ChevronRight, Loader2, ShieldCheck, Mail, CheckCircle2, Truck } from 'lucide-react';
@@ -80,6 +81,7 @@ export default function AccountPage() {
   if (!session) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-stone-50 to-white pb-24" data-testid="account-page-signed-out">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4"><BackButton /></div>
         <div className="max-w-md mx-auto px-5 sm:px-6 pt-8">
           <div className="text-center mb-7">
             <div className="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-100 to-cyan-100 ring-1 ring-emerald-200 items-center justify-center shadow-sm mb-3">

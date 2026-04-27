@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import BackButton from '../components/BackButton';
 import { useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import axios from 'axios';
@@ -713,6 +714,7 @@ function ConsultationPage() {
   if (step === 'landing') {
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-50 to-green-100 pb-24">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4"><BackButton /></div>
         {/* SEO Meta Tags */}
         <Helmet>
           <title>{SEO_DATA.title}</title>

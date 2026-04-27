@@ -17,6 +17,7 @@ function CartPage() {
   const [couponError, setCouponError] = useState('');
   const [upsellProducts, setUpsellProducts] = useState([]);
   const [combos, setCombos] = useState([]);
+  const [publicCoupons, setPublicCoupons] = useState([]);
 
   const appliedCouponRef = React.useRef(appliedCoupon);
   appliedCouponRef.current = appliedCoupon;
@@ -86,6 +87,9 @@ function CartPage() {
   }, []);
 
   useEffect(() => { validateCart(); }, []);
+  useEffect(() => {
+    axios.get(`${API}/api/coupons/public`).then(r => setPublicCoupons(r.data || [])).catch(() => setPublicCoupons([]));
+  }, []);
 
   const updateQuantity = (index, delta) => { const cart = getCart(); cart.items[index].quantity = Math.max(1, (cart.items[index].quantity || 1) + delta); saveCart(cart); validateCart(); };
   const removeItem = (index) => { const cart = getCart(); cart.items.splice(index, 1); saveCart(cart); validateCart(); };
@@ -223,22 +227,18 @@ function CartPage() {
               </div>
             )}
 
-            {/* Available Coupons — show 3-4, apply on tap */}
-            {!appliedCoupon && (
-              <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+            {/* Available Coupons — pulled from admin panel only */}
+            {!appliedCoupon && publicCoupons.length > 0 && (
+              <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm" data-testid="cart-public-coupons">
                 <p className="text-sm font-bold text-gray-900 mb-3">Available Coupons</p>
                 <div className="space-y-2">
-                  {[
-                    { code: 'WELCOME50', desc: '₹50 OFF on orders above ₹499', color: 'orange' },
-                    { code: 'FEB25', desc: '₹25 OFF — February Special', color: 'purple' },
-                    { code: 'GLOW10', desc: '10% OFF on orders above ₹999', color: 'rose' },
-                  ].map(c => (
-                    <div key={c.code} className={`bg-${c.color}-50 border border-${c.color}-200 rounded-xl p-3 flex items-center justify-between`}>
-                      <div>
+                  {publicCoupons.slice(0, 4).map(c => (
+                    <div key={c.code} className="bg-orange-50 border border-orange-200 rounded-xl p-3 flex items-center justify-between" data-testid={`cart-coupon-${c.code}`}>
+                      <div className="min-w-0">
                         <p className="text-sm font-bold font-mono text-gray-900">{c.code}</p>
-                        <p className="text-xs text-gray-500 mt-0.5">{c.desc}</p>
+                        <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{c.description}</p>
                       </div>
-                      <button onClick={() => applyCouponCode(c.code)} className="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl flex-shrink-0">Apply</button>
+                      <button onClick={() => applyCouponCode(c.code)} className="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl flex-shrink-0" data-testid={`apply-coupon-${c.code}`}>Apply</button>
                     </div>
                   ))}
                 </div>

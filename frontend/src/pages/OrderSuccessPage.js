@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import BackButton from '../components/BackButton';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Check, Package, Truck, Phone, Gift, Copy, Share2, MessageCircle } from 'lucide-react';
@@ -109,6 +110,7 @@ function OrderSuccessPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4"><BackButton /></div>
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">Loading order details...</p>

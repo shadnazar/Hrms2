@@ -101,6 +101,155 @@ function ImageManager({ images = [], onChange, label = 'Images', single = false,
   );
 }
 
+// Predefined badges with color mapping
+const BADGE_PRESETS = [
+  { key: 'Bestseller',       color: 'bg-amber-100 text-amber-900 ring-amber-300' },
+  { key: 'New Launch',       color: 'bg-emerald-100 text-emerald-900 ring-emerald-300' },
+  { key: 'Daily Essential',  color: 'bg-sky-100 text-sky-900 ring-sky-300' },
+  { key: 'Limited Edition',  color: 'bg-rose-100 text-rose-900 ring-rose-300' },
+  { key: 'Trending',         color: 'bg-fuchsia-100 text-fuchsia-900 ring-fuchsia-300' },
+  { key: 'Premium',          color: 'bg-violet-100 text-violet-900 ring-violet-300' },
+  { key: 'Combo Deal',       color: 'bg-orange-100 text-orange-900 ring-orange-300' },
+  { key: 'Eco-Friendly',     color: 'bg-lime-100 text-lime-900 ring-lime-300' },
+];
+
+function BadgeChips({ value = [], onChange }) {
+  const [custom, setCustom] = useState('');
+  const has = (k) => value.includes(k);
+  const toggle = (k) => onChange(has(k) ? value.filter(x => x !== k) : [...value, k]);
+  const addCustom = () => {
+    const v = (custom || '').trim();
+    if (!v || has(v)) return;
+    onChange([...value, v]);
+    setCustom('');
+  };
+  return (
+    <div className="rounded-xl border border-amber-100 bg-amber-50/40 p-3 space-y-2" data-testid="badges-section">
+      <div className="flex items-center gap-2">
+        <Tag size={14} className="text-amber-700" />
+        <span className="text-xs font-bold text-amber-900 tracking-wide">BADGES (multi-select)</span>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {BADGE_PRESETS.map(b => (
+          <button
+            key={b.key}
+            type="button"
+            onClick={() => toggle(b.key)}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-bold ring-1 transition-all ${has(b.key) ? b.color : 'bg-white text-gray-500 ring-gray-200 hover:bg-gray-50'}`}
+            data-testid={`badge-chip-${b.key.toLowerCase().replace(/\s+/g,'-')}`}
+          >
+            {has(b.key) ? '✓ ' : ''}{b.key}
+          </button>
+        ))}
+        {value.filter(v => !BADGE_PRESETS.find(p => p.key === v)).map(v => (
+          <button
+            key={v}
+            type="button"
+            onClick={() => toggle(v)}
+            className="px-2.5 py-1 rounded-full text-[11px] font-bold ring-1 bg-stone-200 text-stone-900 ring-stone-300"
+          >
+            ✓ {v} ×
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-1.5">
+        <input
+          type="text"
+          value={custom}
+          onChange={e => setCustom(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addCustom())}
+          placeholder="Custom badge…"
+          className="flex-1 px-2.5 py-1.5 text-xs border rounded-lg bg-white"
+          data-testid="badge-custom-input"
+        />
+        <button type="button" onClick={addCustom} className="px-3 py-1.5 text-xs font-bold bg-amber-600 text-white rounded-lg" data-testid="badge-custom-add">Add</button>
+      </div>
+    </div>
+  );
+}
+
+function URLAnalyzerModal({ open, onClose, onApply, headers }) {
+  const [url, setUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+
+  if (!open) return null;
+
+  const analyze = async () => {
+    setLoading(true);
+    setError('');
+    setResult(null);
+    try {
+      const res = await axios.post(`${API}/admin/scrape/product`, { url }, { headers });
+      if (!res.data?.success) {
+        setError(res.data?.error || 'Could not extract product data');
+      } else {
+        setResult(res.data);
+      }
+    } catch (e) {
+      setError(e.response?.data?.detail || e.message || 'Network error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" data-testid="url-analyzer-modal">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-5 border-b border-gray-100 flex items-center justify-between">
+          <h3 className="font-black text-gray-900 flex items-center gap-2"><DollarSign size={16} className="text-green-600" /> Analyze product URL</h3>
+          <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg" data-testid="analyzer-close"><X size={16} /></button>
+        </div>
+        <div className="p-5 space-y-4">
+          <div>
+            <label className="text-xs font-semibold text-gray-500">Paste product URL (Amazon, Flipkart, Nykaa, Myntra, Meesho, or any product page)</label>
+            <div className="flex gap-2 mt-1">
+              <input
+                type="url"
+                value={url}
+                onChange={e => setUrl(e.target.value)}
+                placeholder="https://www.amazon.in/dp/…"
+                className="flex-1 px-3 py-2.5 border rounded-lg text-sm"
+                data-testid="analyzer-url-input"
+              />
+              <button
+                onClick={analyze}
+                disabled={!url || loading}
+                className="px-4 py-2.5 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white rounded-lg text-sm font-bold whitespace-nowrap"
+                data-testid="analyzer-analyze-btn"
+              >
+                {loading ? 'Analyzing…' : 'Analyze'}
+              </button>
+            </div>
+          </div>
+          {error && <div className="bg-red-50 border border-red-200 text-red-800 text-sm rounded-lg p-3" data-testid="analyzer-error">{error}</div>}
+          {result && (
+            <div className="space-y-3" data-testid="analyzer-result">
+              <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs rounded-lg p-2.5">
+                ✓ Found <strong>{result.name}</strong>{result.source_domain && <> from <strong>{result.source_domain}</strong></>}
+              </div>
+              <pre className="bg-gray-900 text-emerald-200 rounded-lg p-3 overflow-x-auto text-[11px] leading-tight max-h-72">{JSON.stringify(result, null, 2)}</pre>
+              <button
+                onClick={() => { onApply(result); onClose(); }}
+                className="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold"
+                data-testid="analyzer-apply"
+              >
+                Auto-fill product fields
+              </button>
+            </div>
+          )}
+          <div className="text-[11px] text-gray-500 leading-relaxed border-t border-gray-100 pt-3">
+            Tries <strong>JSON-LD</strong> first → site-specific selectors (Amazon / Flipkart / Nykaa) → <strong>AI fallback (Claude)</strong> for any unstructured page.
+            Some sites (Amazon especially) may block backend scraping; if that happens, paste the URL into the AI fallback or fill manually.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 function AdminProducts() {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
@@ -119,6 +268,7 @@ function AdminProducts() {
   const [filterNiche, setFilterNiche] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all'); // all | active | inactive | tbl | live | low_stock
   const [searchTerm, setSearchTerm] = useState('');
+  const [analyzerOpen, setAnalyzerOpen] = useState(false);
   const adminToken = sessionStorage.getItem('adminToken');
 
   const headers = { 'X-Admin-Token': adminToken };
@@ -318,7 +468,18 @@ function AdminProducts() {
           {/* New product editor (only when __isNew) */}
           {editProduct?.__isNew && (
             <div className="bg-white rounded-2xl border-2 border-green-300 p-4" data-testid="new-product-editor">
-              <h3 className="font-black text-gray-900 mb-3 flex items-center gap-2"><Plus size={16} className="text-green-600" /> Create New Product</h3>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-black text-gray-900 flex items-center gap-2"><Plus size={16} className="text-green-600" /> Create New Product</h3>
+                <button
+                  type="button"
+                  onClick={() => setAnalyzerOpen(true)}
+                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5"
+                  data-testid="open-url-analyzer"
+                  title="Paste a product URL — we'll auto-fill name, price, image, ingredients & description"
+                >
+                  ⚡ Analyze URL → Auto-fill
+                </button>
+              </div>
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2"><label className="text-xs font-semibold text-gray-500">Slug (URL-safe — auto from name if empty)</label><input value={editProduct.slug} onChange={e => setEditProduct({...editProduct, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-')})} className="w-full px-3 py-2 border rounded-lg text-sm font-mono" placeholder="my-new-product" data-testid="new-slug" /></div>
@@ -341,8 +502,10 @@ function AdminProducts() {
                   <div><label className="text-xs font-semibold text-gray-500">Prepaid Price (₹)</label><input type="number" value={editProduct.prepaid_price} onChange={e => setEditProduct({...editProduct, prepaid_price: Number(e.target.value)})} className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
                   <div><label className="text-xs font-semibold text-gray-500">COD Price (₹)</label><input type="number" value={editProduct.cod_price} onChange={e => setEditProduct({...editProduct, cod_price: Number(e.target.value)})} className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
                   <div><label className="text-xs font-semibold text-gray-500">Stock Qty</label><input type="number" value={editProduct.stock_qty} onChange={e => setEditProduct({...editProduct, stock_qty: Number(e.target.value)})} className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
+                  <div><label className="text-xs font-semibold text-gray-500">Offer Price (₹) <span className="text-amber-600">opt.</span></label><input type="number" value={editProduct.offer_price ?? ''} onChange={e => setEditProduct({...editProduct, offer_price: e.target.value === '' ? null : Number(e.target.value)})} placeholder="Lower than prepaid" className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
                 </div>
                 <ImageManager images={editProduct.images || []} onChange={(imgs) => setEditProduct({...editProduct, images: imgs})} label="Product Images" headers={headers} />
+                <BadgeChips value={editProduct.badges || (editProduct.badge ? [editProduct.badge] : [])} onChange={(arr) => setEditProduct({...editProduct, badges: arr, badge: arr[0] || ''})} />
                 <div className="flex gap-2">
                   <button onClick={() => updateProduct(editProduct.slug, editProduct)} className="flex items-center gap-1 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold" data-testid="save-new-product"><Save size={14} /> Create Product</button>
                   <button onClick={() => setEditProduct(null)} className="flex items-center gap-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm"><X size={14} /> Cancel</button>
@@ -437,11 +600,13 @@ function AdminProducts() {
                     <div><label className="text-xs font-semibold text-gray-500">COD Price (₹)</label><input type="number" value={editProduct.cod_price} onChange={e => setEditProduct({...editProduct, cod_price: Number(e.target.value)})} className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
                     <div><label className="text-xs font-semibold text-gray-500">COD Advance (₹)</label><input type="number" value={editProduct.cod_advance} onChange={e => setEditProduct({...editProduct, cod_advance: Number(e.target.value)})} className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
                     <div><label className="text-xs font-semibold text-gray-500">Discount %</label><input type="number" value={editProduct.discount_percent} onChange={e => setEditProduct({...editProduct, discount_percent: Number(e.target.value)})} className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
-                    <div><label className="text-xs font-semibold text-gray-500">Badge</label><input value={editProduct.badge || ''} onChange={e => setEditProduct({...editProduct, badge: e.target.value})} placeholder="Bestseller, New Launch..." className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
+                    <div><label className="text-xs font-semibold text-gray-500">Offer Price (₹) <span className="text-amber-600 font-normal">(optional flash deal)</span></label><input type="number" value={editProduct.offer_price ?? ''} onChange={e => setEditProduct({...editProduct, offer_price: e.target.value === '' ? null : Number(e.target.value)})} placeholder="Lower than prepaid price" className="w-full px-3 py-2 border rounded-lg text-sm" data-testid="edit-offer-price" /></div>
+                    <div><label className="text-xs font-semibold text-gray-500">Offer Label</label><input value={editProduct.offer_label || ''} onChange={e => setEditProduct({...editProduct, offer_label: e.target.value})} placeholder="e.g., Festive Sale" className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
                     <div><label className="text-xs font-semibold text-gray-500">Stock Qty</label><input type="number" value={editProduct.stock_qty ?? 100} onChange={e => setEditProduct({...editProduct, stock_qty: Number(e.target.value)})} className="w-full px-3 py-2 border rounded-lg text-sm" data-testid="edit-stock-qty" /></div>
                     <div><label className="text-xs font-semibold text-gray-500">Low-stock threshold</label><input type="number" value={editProduct.low_stock_threshold ?? 10} onChange={e => setEditProduct({...editProduct, low_stock_threshold: Number(e.target.value)})} className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
                     <div><label className="text-xs font-semibold text-gray-500">Sort order (manual)</label><input type="number" value={editProduct.sort_order ?? 99} onChange={e => setEditProduct({...editProduct, sort_order: Number(e.target.value)})} className="w-full px-3 py-2 border rounded-lg text-sm" data-testid="edit-sort-order" /></div>
                   </div>
+                  <BadgeChips value={editProduct.badges || (editProduct.badge ? [editProduct.badge] : [])} onChange={(arr) => setEditProduct({...editProduct, badges: arr, badge: arr[0] || ''})} />
                   <div><label className="text-xs font-semibold text-gray-500">Tagline</label><input value={editProduct.tagline || ''} onChange={e => setEditProduct({...editProduct, tagline: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
                   <div><label className="text-xs font-semibold text-gray-500">Description</label><textarea value={editProduct.description || ''} onChange={e => setEditProduct({...editProduct, description: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" rows={3} /></div>
                   <ImageManager images={editProduct.images || []} onChange={(imgs) => setEditProduct({...editProduct, images: imgs})} label="Product Images" headers={headers} />
@@ -818,6 +983,34 @@ function AdminProducts() {
           )}
         </div>
       )}
+
+      {/* URL Analyzer modal — usable from any tab when creating a new product */}
+      <URLAnalyzerModal
+        open={analyzerOpen}
+        onClose={() => setAnalyzerOpen(false)}
+        headers={headers}
+        onApply={(d) => {
+          setEditProduct(prev => {
+            const base = prev || { __isNew: true, slug: '', niche: 'anti-aging', is_active: true, sort_order: 99, stock_qty: 100, low_stock_threshold: 10, cod_advance: 29, badges: [] };
+            return {
+              ...base,
+              name: d.name || base.name || '',
+              short_name: d.name ? d.name.split(' ').slice(0, 4).join(' ') : (base.short_name || ''),
+              tagline: d.tagline || base.tagline || '',
+              description: d.description || base.description || '',
+              key_ingredients: d.key_ingredients || base.key_ingredients || '',
+              benefits: Array.isArray(d.benefits) && d.benefits.length ? d.benefits : (base.benefits || []),
+              size: d.size || base.size || '',
+              images: Array.isArray(d.images) && d.images.length ? d.images : (base.images || []),
+              mrp: Number(d.mrp || base.mrp || d.price || 0),
+              prepaid_price: Number(d.price || base.prepaid_price || 0),
+              cod_price: Number(d.price ? Math.round(d.price * 1.05) : (base.cod_price || 0)),
+              source_url: d.source_url || '',
+              slug: base.slug || (d.name ? d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) : ''),
+            };
+          });
+        }}
+      />
     </div>
   );
 }

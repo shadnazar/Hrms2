@@ -55,6 +55,11 @@ class ProductUpdate(BaseModel):
     cod_advance: Optional[float] = None
     discount_percent: Optional[float] = None
     badge: Optional[str] = None
+    badges: Optional[List[str]] = None
+    offer_price: Optional[float] = None
+    offer_label: Optional[str] = None
+    offer_ends_at: Optional[str] = None
+    source_url: Optional[str] = None
     is_active: Optional[bool] = None
     sort_order: Optional[int] = None
     category: Optional[str] = None
@@ -89,6 +94,11 @@ class ProductCreate(BaseModel):
     cod_advance: float = 29
     discount_percent: float = 0
     badge: str = ""
+    badges: List[str] = []
+    offer_price: Optional[float] = None
+    offer_label: Optional[str] = None
+    offer_ends_at: Optional[str] = None
+    source_url: Optional[str] = None
     is_active: bool = True
     sort_order: int = 99
     # TBL / Preorder
@@ -302,6 +312,89 @@ async def delete_product(
     return {"success": True}
 
 
+# ==================== SCRAPER ENDPOINTS ====================
+class ScrapeRequest(BaseModel):
+    url: str
+    max_reviews: Optional[int] = 20
+
+@router.post("/admin/scrape/product")
+async def scrape_product_endpoint(
+    payload: ScrapeRequest,
+    x_admin_token: str = Header(None, alias="X-Admin-Token")
+):
+    """Admin: Analyze a product URL → returns auto-filled product fields.
+    Tries JSON-LD first, then site-specific selectors (Amazon/Flipkart/Nykaa),
+    and finally an AI fallback (Claude) for unstructured pages."""
+    verify_auth(x_admin_token=x_admin_token)
+    from services.product_scraper import scrape_product
+    data = scrape_product(payload.url)
+    return data
+
+
+@router.post("/admin/scrape/reviews")
+async def scrape_reviews_endpoint(
+    payload: ScrapeRequest,
+    x_admin_token: str = Header(None, alias="X-Admin-Token")
+):
+    """Admin: Pull reviews from a product URL."""
+    verify_auth(x_admin_token=x_admin_token)
+    from services.product_scraper import scrape_reviews
+    data = scrape_reviews(payload.url, payload.max_reviews or 20)
+    return data
+
+
+@router.post("/admin/scrape/reviews-bulk")
+async def scrape_reviews_bulk_endpoint(
+    urls: Dict[str, List[str]],  # {"urls": [...]}
+    x_admin_token: str = Header(None, alias="X-Admin-Token")
+):
+    """Admin: Pull reviews from multiple URLs (bulk import)."""
+    verify_auth(x_admin_token=x_admin_token)
+    from services.product_scraper import scrape_reviews
+    out = []
+    for u in (urls.get("urls") or [])[:5]:  # cap 5 sources
+        d = scrape_reviews(u, 20)
+        if d.get("success"):
+            for r in d.get("reviews", []):
+                r["source_domain"] = d.get("source_domain")
+                out.append(r)
+    return {"success": True, "count": len(out), "reviews": out}
+
+
+# ==================== PRODUCT REVIEWS (per-product imported list) ====================
+class ReviewItem(BaseModel):
+    author: str
+    text: str
+    rating: Optional[float] = None
+    source_domain: Optional[str] = None
+
+@router.get("/products/{slug}/reviews")
+async def list_product_reviews(slug: str):
+    """Public: list imported reviews for a product."""
+    p = await db.products.find_one({"slug": slug}, {"_id": 0, "imported_reviews": 1})
+    if not p:
+        return {"reviews": []}
+    return {"reviews": p.get("imported_reviews", [])}
+
+
+@router.put("/admin/products/{slug}/reviews")
+async def set_product_reviews(
+    slug: str,
+    payload: Dict[str, List[Dict]],  # {"reviews": [...]}
+    x_admin_token: str = Header(None, alias="X-Admin-Token")
+):
+    """Admin: replace the imported reviews list for a product."""
+    verify_auth(x_admin_token=x_admin_token)
+    reviews = payload.get("reviews", [])[:50]
+    result = await db.products.update_one(
+        {"slug": slug},
+        {"$set": {"imported_reviews": reviews, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"success": True, "count": len(reviews)}
+
+
 # ==================== COMBO ENDPOINTS ====================
 
 class ComboCreate(BaseModel):
@@ -448,6 +541,8 @@ class CouponCreate(BaseModel):
     max_uses: int = 100
     expiry_days: int = 30
     is_active: bool = True
+    show_on_cart: bool = True
+    description: Optional[str] = None
 
 
 @router.get("/admin/coupons")
@@ -488,6 +583,39 @@ async def validate_coupon(code: str = Query(...), cart_total: float = Query(0)):
         discount = round(cart_total * coupon["discount_value"] / 100, 2)
     
     return {"valid": True, "discount": discount, "discount_type": coupon["discount_type"], "discount_value": coupon["discount_value"]}
+
+
+@router.get("/coupons/public")
+async def list_public_coupons():
+    """Public: list active, non-expired coupons that admin marked as `show_on_cart=True`.
+    These appear on the cart page so customers can apply them in one click."""
+    now = datetime.now(timezone.utc)
+    coupons = await db.coupons.find(
+        {"is_active": True, "show_on_cart": True},
+        {"_id": 0, "code": 1, "discount_type": 1, "discount_value": 1,
+         "min_order_amount": 1, "expiry_date": 1, "description": 1, "max_uses": 1, "used_count": 1}
+    ).sort("created_at", -1).to_list(20)
+    out = []
+    for c in coupons:
+        # Skip expired/exhausted coupons
+        if c.get("expiry_date"):
+            try:
+                if datetime.fromisoformat(c["expiry_date"]) < now:
+                    continue
+            except Exception:
+                pass
+        if c.get("max_uses") and c.get("used_count", 0) >= c["max_uses"]:
+            continue
+        # Auto-generate description if missing
+        if not c.get("description"):
+            if c.get("discount_type") == "percentage":
+                c["description"] = f"{int(c.get('discount_value', 0))}% OFF"
+            else:
+                c["description"] = f"₹{int(c.get('discount_value', 0))} OFF"
+            if c.get("min_order_amount"):
+                c["description"] += f" on orders above ₹{int(c['min_order_amount'])}"
+        out.append(c)
+    return out
 
 
 @router.delete("/admin/coupons/{code}")
